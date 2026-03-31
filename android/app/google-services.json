@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "342828226333",
+    "project_id": "laperrfumestore",
+    "storage_bucket": "laperrfumestore.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342828226333:android:3a40d1a074e1063dd033f4",
+        "android_client_info": {
+          "package_name": "com.guilhermetofino.laperfumestore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGG8t7SobFkMEUKJbafeYwrhbC1NRRQc0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342828226333:android:cc09b0c199dd9104d033f4",
+        "android_client_info": {
+          "package_name": "com.guilhermetofino.laperfumestore.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGG8t7SobFkMEUKJbafeYwrhbC1NRRQc0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342828226333:android:d521f9c2e4e0629bd033f4",
+        "android_client_info": {
+          "package_name": "com.guilhermetofino.laperfumestore.homolog"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGG8t7SobFkMEUKJbafeYwrhbC1NRRQc0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

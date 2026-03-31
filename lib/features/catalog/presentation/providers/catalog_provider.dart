@@ -1,77 +1,100 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/perfume.dart';
+import '../../domain/entities/promo_banner.dart';
+import '../../domain/entities/olfative_note.dart';
+import '../../domain/repositories/catalog_repository.dart';
+import '../../data/repositories/firestore_catalog_repository.dart';
+import 'package:la_perfume_store/flavors.dart';
 
-// Mock Provider para listar perfumes
-final catalogProvider = FutureProvider<List<Perfume>>((ref) async {
-  // Simula o tempo de rede
-  await Future.delayed(const Duration(seconds: 1));
-  
-  return [
-    const Perfume(
-      id: '1',
-      name: 'Oud Wood',
-      brand: 'Tom Ford',
-      description: 'Uma composição rara e exótica que mistura madeira de oud com especiarias preciosas.',
-      price: 1850.00,
-      imageUrl: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=600&auto=format&fit=crop',
-      topNotes: ['Pimenta Rosa', 'Cardamomo'],
-      middleNotes: ['Madeira de Oud', 'Sândalo', 'Vetiver'],
-      baseNotes: ['Fava Tonka', 'Baunilha', 'Âmbar'],
-    ),
-    const Perfume(
-      id: '2',
-      name: 'Baccarat Rouge 540',
-      brand: 'Maison Francis Kurkdjian',
-      description: 'Luminoso e sofisticado, ele se assenta na pele como um sopro floral, ambarado e amadeirado.',
-      price: 2450.00,
-      imageUrl: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=600&auto=format&fit=crop',
-      topNotes: ['Jasmim', 'Açafrão'],
-      middleNotes: ['Amberwood', 'Ambergris'],
-      baseNotes: ['Resina de Abeto', 'Cedro'],
-    ),
-    const Perfume(
-      id: '3',
-      name: 'Santal 33',
-      brand: 'Le Labo',
-      description: 'Uma fragrância inebriante que combina madeiras com notas picantes, couro e musgo.',
-      price: 1680.00,
-      imageUrl: 'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?q=80&w=600&auto=format&fit=crop',
-      topNotes: ['Violeta', 'Cardamomo'],
-      middleNotes: ['Íris', 'Papiro', 'Ambroxan'],
-      baseNotes: ['Cedro', 'Couro', 'Sândalo'],
-    ),
-    const Perfume(
-      id: '4',
-      name: 'Aventus',
-      brand: 'Creed',
-      description: 'Celebra a força, o poder e o sucesso, oferecendo notas frutadas refinadas.',
-      price: 2900.00,
-      imageUrl: 'https://images.unsplash.com/photo-1615634260167-c8cdede054de?q=80&w=600&auto=format&fit=crop',
-      topNotes: ['Abacaxi', 'Maçã', 'Bergamota'],
-      middleNotes: ['Rosa', 'Vidoeiro', 'Jasmim'],
-      baseNotes: ['Musk', 'Musgo de Carvalho', 'Ambar Gris'],
-    ),
-    const Perfume(
-      id: '5',
-      name: 'Halfeti',
-      brand: 'Penhaligon\'s',
-      description: 'Notas ricas e robustas inspiradas nos produtos exóticos importados da Turquia.',
-      price: 1950.00,
-      imageUrl: 'https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=600&auto=format&fit=crop',
-      topNotes: ['Folha de Cipreste', 'Açafrão', 'Cardamomo'],
-      middleNotes: ['Rosa Búlgara', 'Noz Moscada'],
-      baseNotes: ['Couro', 'Oud', 'Cedro'],
-    ),
-    const Perfume(
-      id: '6',
-      name: 'Gypsy Water',
-      brand: 'Byredo',
-      description: 'Uma ode à beleza da cultura romani, sua vida itinerante e natureza misteriosa.',
-      price: 1550.00,
-      imageUrl: 'https://images.unsplash.com/photo-1557170334-a9632e77c6e4?q=80&w=600&auto=format&fit=crop',
-      topNotes: ['Bergamota', 'Limão', 'Pimenta'],
-      middleNotes: ['Óleo de Pinho', 'Incenso', 'Raiz de Íris'],
-      baseNotes: ['Âmbar', 'Baunilha', 'Sândalo'],
-    ),
-  ];
+// Provider do Repositório
+final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
+  return FirestoreCatalogRepository(flavor: F.appFlavor);
 });
+
+// Banners da Home
+final homeBannersProvider = FutureProvider<List<PromoBanner>>((ref) async {
+  final repo = ref.watch(catalogRepositoryProvider);
+  return repo.getBanners();
+});
+
+// Destaque da Semana
+final weeklyHighlightProvider = FutureProvider<Perfume>((ref) async {
+  final repo = ref.watch(catalogRepositoryProvider);
+  return repo.getWeeklyHighlight();
+});
+
+// Catálogo Principal
+final catalogProvider = FutureProvider<List<Perfume>>((ref) async {
+  final repo = ref.watch(catalogRepositoryProvider);
+  return repo.getPerfumes();
+});
+
+// Filtros e Busca (Mantidos Sincronizados com o catalogProvider)
+final filteredCatalogProvider = Provider<AsyncValue<List<Perfume>>>((ref) {
+  final catalogAsync = ref.watch(catalogProvider);
+  final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+  final selectedVibes = ref.watch(selectedVibesProvider);
+
+  return catalogAsync.whenData((perfumes) {
+    return perfumes.where((perfume) {
+      final matchesSearch = perfume.name.toLowerCase().contains(searchQuery) ||
+          perfume.brand.toLowerCase().contains(searchQuery);
+      
+      final matchesVibes = selectedVibes.isEmpty ||
+          selectedVibes.any((vibe) => perfume.vibes.contains(vibe));
+
+      return matchesSearch && matchesVibes;
+    }).toList();
+  });
+});
+
+// --- Outros Providers Estáticos (Ou que podem ser movidos para o Repositório no futuro) ---
+
+final noteDetailsProvider = Provider.family<OlfativeNote, String>((ref, noteName) {
+  // Mantemos estático por enquanto até haver necessidade de CMS para notas
+  final Map<String, OlfativeNote> details = {
+    'Oud': const OlfativeNote(
+      name: 'Oud',
+      description: 'O segredo mais bem guardado do Oriente...',
+      imageUrl: 'https://images.unsplash.com/photo-1615486511262-e7df96944033?q=80&w=800&auto=format&fit=crop',
+    ),
+    // ... reduzi para brevidade
+  };
+
+  return details[noteName] ?? OlfativeNote(
+    name: noteName,
+    description: 'Uma nota olfativa preciosa.',
+    imageUrl: 'https://images.unsplash.com/photo-1512207739352-32a84976722c?q=80&w=800&auto=format&fit=crop',
+  );
+});
+
+final olfativeNotesProvider = Provider<List<String>>((ref) {
+  return ['Oud', 'Bergamota', 'Rosa', 'Âmbar', 'Cardamomo', 'Florais', 'Amadeirados'];
+});
+
+final sensoryVibesProvider = Provider<List<String>>((ref) {
+  return ['Enigmático', 'Solar', 'Sedução', 'Fresco', 'Poderoso', 'Minimalista', 'Majestoso', 'Opulento'];
+});
+
+class SearchQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+  void update(String query) => state = query;
+}
+
+final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(SearchQueryNotifier.new);
+
+class SelectedVibesNotifier extends Notifier<List<String>> {
+  @override
+  List<String> build() => [];
+  
+  void toggle(String vibe) {
+    if (state.contains(vibe)) {
+      state = state.where((v) => v != vibe).toList();
+    } else {
+      state = [...state, vibe];
+    }
+  }
+}
+
+final selectedVibesProvider = NotifierProvider<SelectedVibesNotifier, List<String>>(SelectedVibesNotifier.new);

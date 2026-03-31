@@ -1,25 +1,26 @@
 {
-    // Use o IntelliSense para saber mais sobre os atributos possíveis.
-    // Focalizar para exibir as descrições dos atributos existentes.
-    // Para obter mais informações, acesse: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "La Perfume Store DEV",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "La Perfume Store HOMOLOG",
+            "name": "DEV - La Perfume",
             "request": "launch",
             "type": "dart",
-            "flutterMode": "profile"
+            "program": "lib/main_dev.dart",
+            "args": ["--flavor", "dev"]
         },
         {
-            "name": "La Perfume Store PROD",
+            "name": "HOMOLOG - La Perfume",
             "request": "launch",
             "type": "dart",
-            "flutterMode": "release"
+            "program": "lib/main_homolog.dart",
+            "args": ["--flavor", "homolog"]
+        },
+        {
+            "name": "PROD - La Perfume",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main_prod.dart",
+            "args": ["--flavor", "prod"]
         }
     ]
 }

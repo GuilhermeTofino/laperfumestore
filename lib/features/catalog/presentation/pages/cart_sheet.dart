@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:la_perfume_store/core/presentation/widgets/responsive_layout.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../providers/catalog_provider.dart';
 import '../providers/cart_provider.dart';
 
 class CartSheet extends ConsumerWidget {
@@ -10,6 +12,7 @@ class CartSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cartItems = ref.watch(cartProvider);
     final totalPrice = ref.read(cartProvider.notifier).totalValue;
+    final storeConfigAsync = ref.watch(storeConfigProvider);
 
     final isDesktop = ResponsiveLayout.isDesktop(context);
 
@@ -153,9 +156,26 @@ class CartSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 32),
             ElevatedButton(
-              onPressed: () {
-                _launchWhatsApp(cartItems, totalPrice);
-              },
+              onPressed: cartItems.isEmpty || storeConfigAsync.isLoading 
+                ? null 
+                : () {
+                    storeConfigAsync.when(
+                      data: (config) {
+                        final whatsapp = config['whatsapp'] as String?;
+                        if (whatsapp == null || whatsapp.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Número de atendimento não configurado.')),
+                          );
+                        } else {
+                          _launchWhatsApp(cartItems, totalPrice, whatsapp, context);
+                        }
+                      },
+                      loading: () {}, // Handled by onPressed being null
+                      error: (err, _) => ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Erro ao carregar configurações: $err')),
+                      ),
+                    );
+                  },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.black,
                 foregroundColor: Colors.white,
@@ -163,14 +183,16 @@ class CartSheet extends ConsumerWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                 elevation: 0,
               ),
-              child: const Text(
-                'FINALIZAR RESERVA POR WHATSAPP',
-                style: TextStyle(
-                  letterSpacing: 2.0,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
+              child: storeConfigAsync.isLoading
+                ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                : const Text(
+                    'FINALIZAR RESERVA POR WHATSAPP',
+                    style: TextStyle(
+                      letterSpacing: 2.0,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
             ),
           ],
         ],
@@ -178,8 +200,8 @@ class CartSheet extends ConsumerWidget {
     );
   }
 
-  void _launchWhatsApp(List<dynamic> items, double total) {
-    String message = "✨ *Reserva Exclusiva - La Perfume Store*\n\n";
+  Future<void> _launchWhatsApp(List<dynamic> items, double total, String phone, BuildContext context) async {
+    String message = "✨ *Reserva Exclusiva - Le Perfume Store*\n\n";
     message += "Olá! Gostaria de solicitar a reserva dos seguintes itens da minha curadoria:\n\n";
     
     for (var item in items) {
@@ -189,9 +211,25 @@ class CartSheet extends ConsumerWidget {
     message += "\n*Valor Total Estimado:* R\$ ${total.toStringAsFixed(2)}\n\n";
     message += "Como podemos prosseguir com o atendimento personalizado?";
     
-    // ignore: avoid_print
-    print("WhatsApp Pre-filled Message:\n$message");
+    // Links wa.me funcionam melhor para redundância entre App e Web
+    final uri = Uri.parse("https://wa.me/$phone?text=${Uri.encodeComponent(message)}");
     
-    // Futuro: usar url_launcher para abrir https://wa.me/55...&text=...
+    try {
+      // No modo externalApplication ele tenta abrir o app e cai no browser se falhar
+      final launched = await launchUrl(
+        uri, 
+        mode: LaunchMode.externalApplication,
+      );
+      
+      if (!launched && context.mounted) {
+        throw 'Não foi possível detectar o WhatsApp.';
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao abrir WhatsApp: $e')),
+        );
+      }
+    }
   }
 }

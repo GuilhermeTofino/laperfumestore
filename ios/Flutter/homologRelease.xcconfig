@@ -2,5 +2,5 @@
 #include "Generated.xcconfig"
 
 ASSET_PREFIX=homolog
-BUNDLE_NAME=L P S Hml
-BUNDLE_DISPLAY_NAME=L P S Hml
+BUNDLE_NAME=LPStore Hml
+BUNDLE_DISPLAY_NAME=LPStore Hml

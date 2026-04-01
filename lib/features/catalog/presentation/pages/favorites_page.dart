@@ -13,16 +13,16 @@ class FavoritesPage extends ConsumerWidget {
     final favorites = ref.watch(favoritesProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         title: const Text(
-          'MINHA BIBLIOTECA',
+          'BIBLIOTECA',
           style: TextStyle(
             color: Colors.black,
             fontSize: 16,
-            letterSpacing: 4.0,
+            letterSpacing: 8.0,
             fontWeight: FontWeight.w300,
           ),
         ),
@@ -32,9 +32,26 @@ class FavoritesPage extends ConsumerWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: favorites.isEmpty
-          ? _buildEmptyState(context)
-          : _buildFavoritesGrid(context, favorites),
+      body: Stack(
+        children: [
+          // Fixed Premium Background
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/welcome_bg.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+          // Subtle Overlay
+          Positioned.fill(
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.3),
+            ),
+          ),
+          favorites.isEmpty
+              ? _buildEmptyState(context)
+              : _buildFavoritesGrid(context, favorites),
+        ],
+      ),
     );
   }
 
@@ -44,8 +61,16 @@ class FavoritesPage extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.favorite_border, size: 64, color: Colors.grey.shade200),
-            const SizedBox(height: 24),
+            const Text(
+              'LPStore',
+              style: TextStyle(
+                fontSize: 24,
+                letterSpacing: 12.0,
+                color: Color(0xFFD4AF37),
+                fontWeight: FontWeight.w300,
+              ),
+            ),
+            const SizedBox(height: 48),
             const Text(
               'Sua biblioteca está vazia.',
               style: TextStyle(
@@ -58,18 +83,20 @@ class FavoritesPage extends ConsumerWidget {
             Text(
               'Explore o catálogo e comece sua curadoria.',
               style: TextStyle(
-                color: Colors.black.withOpacity(0.4),
-                fontWeight: FontWeight.w300,
+                color: Colors.black.withValues(alpha: 0.4),
+                fontWeight: FontWeight.w400,
+                letterSpacing: 1.2,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 48),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const Text(
                 'VOLTAR AO CATÁLOGO',
                 style: TextStyle(
                   color: Colors.black,
-                  letterSpacing: 2.0,
+                  letterSpacing: 4.0,
+                  fontSize: 11,
                   fontWeight: FontWeight.bold,
                   decoration: TextDecoration.underline,
                 ),
@@ -86,7 +113,7 @@ class FavoritesPage extends ConsumerWidget {
     final crossAxisCount = isDesktop ? 4 : 2;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 120, 24, 40),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
@@ -95,9 +122,9 @@ class FavoritesPage extends ConsumerWidget {
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: crossAxisCount,
-              childAspectRatio: 0.7,
+              childAspectRatio: 0.65,
               crossAxisSpacing: 20,
-              mainAxisSpacing: 20,
+              mainAxisSpacing: 24,
             ),
             itemCount: favorites.length,
             itemBuilder: (context, index) {

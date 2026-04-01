@@ -2,5 +2,5 @@
 #include "Generated.xcconfig"
 
 ASSET_PREFIX=dev
-BUNDLE_NAME=L P S Dev
-BUNDLE_DISPLAY_NAME=L P S Dev
+BUNDLE_NAME=LPStore Dev
+BUNDLE_DISPLAY_NAME=LPStore Dev

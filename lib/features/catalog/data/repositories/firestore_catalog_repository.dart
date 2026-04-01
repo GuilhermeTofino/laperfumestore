@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/perfume.dart';
 import '../../domain/entities/editorial_article.dart';
 import '../../domain/entities/promo_banner.dart';
+import '../../domain/entities/olfative_note.dart';
 import '../../domain/repositories/catalog_repository.dart';
+
 import 'package:la_perfume_store/flavors.dart';
 
 class FirestoreCatalogRepository implements CatalogRepository {
@@ -63,14 +65,30 @@ class FirestoreCatalogRepository implements CatalogRepository {
 
   @override
   Future<void> deletePerfume(String id) async {
+    // Apaga o perfume
     await _firestore.collection(_perfumesColl).doc(id).delete();
+    
+    // Verifica se ele era o destaque semanal
+    final highlightDoc = await _firestore.collection(_configColl).doc('weekly_highlight').get();
+    if (highlightDoc.exists) {
+      final highlightId = highlightDoc.data()?['id'];
+      if (highlightId == id) {
+        await _firestore.collection(_configColl).doc('weekly_highlight').delete();
+      }
+    }
   }
+
 
   @override
   Future<void> addArticle(EditorialArticle article) async {
     await _firestore.collection(_articlesColl)
         .doc(article.id.isEmpty ? null : article.id)
         .set(article.toMap());
+  }
+
+  @override
+  Future<void> deleteArticle(String id) async {
+    await _firestore.collection(_articlesColl).doc(id).delete();
   }
 
   @override
@@ -81,7 +99,45 @@ class FirestoreCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Future<void> deleteBanner(String id) async {
+    await _firestore.collection(_bannersColl).doc(id).delete();
+  }
+
+
+  @override
+  Future<List<OlfativeNote>> getOlfativeNotes() async {
+    final snapshot = await _firestore.collection(_notesColl).get();
+    return snapshot.docs
+        .map((doc) => OlfativeNote.fromMap(doc.data()))
+        .toList();
+  }
+
+  @override
+  Future<void> saveOlfativeNote(OlfativeNote note) async {
+    await _firestore.collection(_notesColl).doc(note.name).set(note.toMap());
+  }
+
+  @override
+  Future<void> deleteOlfativeNote(String name) async {
+    await _firestore.collection(_notesColl).doc(name).delete();
+  }
+
+  @override
   Future<void> updateWeeklyHighlight(Perfume perfume) async {
     await _firestore.collection(_configColl).doc('weekly_highlight').set(perfume.toMap());
   }
+
+  @override
+  Future<Map<String, dynamic>> getStoreConfig() async {
+    final doc = await _firestore.collection(_configColl).doc('store_settings').get();
+    return doc.data() ?? {};
+  }
+
+  @override
+  Future<void> updateStoreConfig(Map<String, dynamic> config) async {
+    await _firestore.collection(_configColl).doc('store_settings').set(config, SetOptions(merge: true));
+  }
+
+  String get _notesColl => 'notes_${_flavor.name}';
 }
+

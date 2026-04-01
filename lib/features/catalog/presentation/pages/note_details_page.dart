@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/catalog_provider.dart';
@@ -105,7 +104,7 @@ class NoteDetailsPage extends ConsumerWidget {
             fontSize: 18,
             height: 1.8,
             fontWeight: FontWeight.w300,
-            color: Colors.black.withOpacity(0.8),
+            color: Colors.black.withValues(alpha: 0.8),
           ),
         ),
         const SizedBox(height: 48),
@@ -149,7 +148,7 @@ class NoteDetailsPage extends ConsumerWidget {
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: [
-                    Colors.black.withOpacity(0.6),
+                    Colors.black.withValues(alpha: 0.6),
                     Colors.transparent,
                   ],
                 ),
@@ -206,7 +205,7 @@ class NoteDetailsPage extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, __) => const SizedBox(),
+      error: (err, _) => const SizedBox(),
     );
   }
 }

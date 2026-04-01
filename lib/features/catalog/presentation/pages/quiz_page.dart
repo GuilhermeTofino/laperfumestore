@@ -1,7 +1,8 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/catalog_provider.dart';
-import 'perfume_details_page.dart';
+import 'catalog_page.dart';
 import 'package:la_perfume_store/core/presentation/widgets/fade_in.dart';
 
 class QuizPage extends StatefulWidget {
@@ -67,9 +68,9 @@ class _QuizPageState extends State<QuizPage> {
     final question = _questions[_currentStep];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.close, color: Colors.black),
@@ -78,65 +79,95 @@ class _QuizPageState extends State<QuizPage> {
         title: Text(
           'PASSO ${_currentStep + 1} DE ${_questions.length}',
           style: const TextStyle(
-            color: Colors.black26,
+            color: Colors.black38,
             fontSize: 10,
-            letterSpacing: 2.0,
+            letterSpacing: 4.0,
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                FadeIn(
-                  key: ValueKey(_currentStep),
-                  child: Column(
-                    children: [
-                      Text(
-                        question['question'],
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w300,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 64),
-                      ...List.generate(question['options'].length, (index) {
-                        final option = question['options'][index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: OutlinedButton(
-                            onPressed: () => _next(option),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(double.infinity, 60),
-                              side: BorderSide(color: Colors.grey.shade200),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                            ),
-                            child: Text(
-                              option,
-                              style: const TextStyle(
-                                color: Colors.black87,
-                                letterSpacing: 2.0,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ],
+      body: Stack(
+        children: [
+          // Fixed Premium Background
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/welcome_bg.png',
+              fit: BoxFit.cover,
             ),
           ),
-        ),
+          // Subtle Overlay
+          Positioned.fill(
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.3),
+            ),
+          ),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    FadeIn(
+                      key: ValueKey(_currentStep),
+                      child: Column(
+                        children: [
+                          Text(
+                            question['question'],
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w300,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 64),
+                          ...List.generate(question['options'].length, (index) {
+                            final option = question['options'][index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16.0),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: BackdropFilter(
+                                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                    child: OutlinedButton(
+                                      onPressed: () => _next(option),
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size(double.infinity, 60),
+                                        side: BorderSide.none,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                                      ),
+                                      child: Text(
+                                        option,
+                                        style: const TextStyle(
+                                          color: Colors.black87,
+                                          letterSpacing: 4.0,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -159,9 +190,9 @@ class QuizResultsPage extends ConsumerWidget {
     final catalogState = ref.watch(catalogProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
@@ -169,98 +200,95 @@ class QuizResultsPage extends ConsumerWidget {
         ),
         title: const Text(
           'SUA ESSÊNCIA',
-          style: TextStyle(color: Colors.black, fontSize: 14, letterSpacing: 4.0),
+          style: TextStyle(color: Colors.black, fontSize: 14, letterSpacing: 6.0, fontWeight: FontWeight.w300),
         ),
         centerTitle: true,
       ),
-      body: catalogState.when(
-        data: (perfumes) {
-          // Lógica simples de matching (pode ser refinada no futuro)
-          final matches = perfumes.where((p) {
-            final contentTitle = p.name.toLowerCase() + p.description.toLowerCase();
-            return contentTitle.contains(note.toLowerCase()) || 
-                   contentTitle.contains(vibe.toLowerCase()) || 
-                   contentTitle.contains(occasion.toLowerCase());
-          }).toList();
+      body: Stack(
+        children: [
+          // Fixed Premium Background
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/welcome_bg.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+          // Subtle Overlay
+          Positioned.fill(
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.3),
+            ),
+          ),
+          catalogState.when(
+            data: (perfumes) {
+              // Lógica simples de matching (pode ser refinada no futuro)
+              final matches = perfumes.where((p) {
+                final contentTitle = p.name.toLowerCase() + p.description.toLowerCase();
+                return contentTitle.contains(note.toLowerCase()) || 
+                       contentTitle.contains(vibe.toLowerCase()) || 
+                       contentTitle.contains(occasion.toLowerCase());
+              }).toList();
 
-          if (matches.isEmpty) {
-            return const Center(child: Text('Nenhuma essência encontrada para essa combinação.'));
-          }
+              if (matches.isEmpty) {
+                return const Center(child: Text('Nenhuma essência encontrada para essa combinação.', style: TextStyle(letterSpacing: 2.0)));
+              }
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const FadeIn(
-                  child: Text(
-                    'CURADO ESPECIALMENTE PARA VOCÊ',
-                    style: TextStyle(
-                      fontSize: 10,
-                      letterSpacing: 2.0,
-                      color: Color(0xFFD4AF37),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.7,
-                    crossAxisSpacing: 20,
-                    mainAxisSpacing: 20,
-                  ),
-                  itemCount: matches.length > 2 ? 2 : matches.length,
-                  itemBuilder: (context, index) {
-                    final perfume = matches[index];
-                    final heroTag = 'quiz_${perfume.id}';
-                    return FadeIn(
-                      delay: Duration(milliseconds: index * 200),
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => PerfumeDetailsPage(
-                                perfume: perfume,
-                                heroTag: heroTag,
-                              ),
-                            ),
-                          );
-                        },
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: Hero(
-                                tag: heroTag,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.network(perfume.imageUrl, fit: BoxFit.cover),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(perfume.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                            Text(perfume.brand.toUpperCase(), style: const TextStyle(fontSize: 10, color: Colors.black45)),
-                          ],
+              return SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 120, 24, 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const FadeIn(
+                      child: Text(
+                        'CURADO ESPECIALMENTE PARA VOCÊ',
+                        style: TextStyle(
+                          fontSize: 10,
+                          letterSpacing: 4.0,
+                          color: Color(0xFFD4AF37),
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 48),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        childAspectRatio: 0.65,
+                        crossAxisSpacing: 20,
+                        mainAxisSpacing: 24,
+                      ),
+                      itemCount: matches.length > 2 ? 4 : matches.length,
+                      itemBuilder: (context, index) {
+                        final perfume = matches[index];
+                        final heroTag = 'quiz_${perfume.id}';
+                        return FadeIn(
+                          delay: Duration(milliseconds: index * 200),
+                          child: PerfumeCard(
+                            perfume: perfume,
+                            heroTag: heroTag,
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 64),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('REFAZER O QUESTIONÁRIO', style: TextStyle(color: Colors.black38, letterSpacing: 4.0, fontSize: 11)),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 64),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('REFAZER QUIZ', style: TextStyle(color: Colors.black38, letterSpacing: 2.0)),
-                ),
-              ],
+              );
+            },
+            loading: () => const Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
+              ),
             ),
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(child: Text('Erro ao buscar resultados.')),
+            error: (err, _) => const Center(child: Text('Erro ao buscar resultados.')),
+          ),
+        ],
       ),
     );
   }

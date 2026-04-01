@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:la_perfume_store/features/auth/presentation/providers/auth_provider.dart';
-import 'perfume_form.dart';
+import 'catalog_management_page.dart';
+import 'note_management_page.dart';
 import 'article_form.dart';
 import 'banner_form.dart';
+import 'store_settings_page.dart';
 
 class AdminDashboardPage extends ConsumerWidget {
   const AdminDashboardPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
+    final isAdmin = ref.watch(isAdminProvider);
     
-    if (user == null) {
+    if (!isAdmin) {
       return Scaffold(
         appBar: AppBar(backgroundColor: Colors.white, elevation: 0, foregroundColor: Colors.black),
         body: const Center(
-          child: Text('ÁREA RESTRITA. POR FAVOR, FAÇA LOGIN.'),
+          child: Text(
+            'ACESSO NEGADO. APENAS ADMINISTRADORES PODEM ACESSAR ESTA ÁREA.',
+            textAlign: TextAlign.center,
+            style: TextStyle(letterSpacing: 1.2, fontWeight: FontWeight.bold),
+          ),
         ),
       );
     }
@@ -52,14 +58,28 @@ class AdminDashboardPage extends ConsumerWidget {
             const SizedBox(height: 32),
             _buildAdminCard(
               context,
-              title: 'Catálogo de Perfumes',
-              subtitle: 'Adicionar novas fragrâncias e gerenciar estoque',
-              icon: Icons.auto_awesome, 
+              title: 'Meu Catálogo',
+              subtitle: 'Gerenciar todos os perfumes: editar, excluir e promoções',
+              icon: Icons.inventory_2_outlined,
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const PerfumeForm()),
+                MaterialPageRoute(builder: (context) => const CatalogManagementPage()),
               ),
             ),
+            const SizedBox(height: 16),
+            _buildAdminCard(
+              context,
+              title: 'Gestão de Notas',
+              subtitle: 'Adicionar fotos e descrições para as notas olfativas',
+              icon: Icons.grass,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const NoteManagementPage()),
+              ),
+            ),
+
+
+
             const SizedBox(height: 16),
             _buildAdminCard(
               context,
@@ -80,6 +100,17 @@ class AdminDashboardPage extends ConsumerWidget {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const BannerForm()),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildAdminCard(
+              context,
+              title: 'Configurações da Loja',
+              subtitle: 'Gerenciar WhatsApp de atendimento e outros detalhes',
+              icon: Icons.settings_outlined,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const StoreSettingsPage()),
               ),
             ),
           ],

@@ -11,5 +11,6 @@ class AppUser {
     this.photoUrl,
   });
 
-  bool get isAdmin => email == 'admin@laperfumestore.com'; // Placeholder, user will provide
+  bool get isAdmin =>
+      email == 'admin@laperfumestore.com' || email == 'gpulcino4@gmail.com';
 }

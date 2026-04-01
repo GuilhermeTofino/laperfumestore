@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
-import '../features/catalog/presentation/pages/catalog_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/auth/presentation/pages/auth_choice_page.dart';
+import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/catalog/presentation/pages/catalog_page.dart';
 
-class AppWidget extends StatelessWidget {
+class AppWidget extends ConsumerWidget {
   final String flavorName;
 
   const AppWidget({super.key, required this.flavorName});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authStateProvider);
+    final isGuest = ref.watch(isGuestModeProvider);
+
     return MaterialApp(
       debugShowCheckedModeBanner: flavorName == 'dev',
-      title: 'La Perfume Store',
+      title: 'Le Perfume Store',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFFD4AF37), // Gold
@@ -28,7 +34,24 @@ class AppWidget extends StatelessWidget {
           foregroundColor: Color(0xFFD4AF37), // Gold for app bar content
         ),
       ),
-      home: const CatalogPage(),
+      home: authState.when(
+        data: (user) {
+          if (user != null || isGuest) {
+            return const CatalogPage();
+          }
+          return const AuthChoicePage();
+        },
+        loading: () => const Scaffold(
+          body: Center(
+            child: CircularProgressIndicator(color: Color(0xFFD4AF37)),
+          ),
+        ),
+        error: (err, stack) => Scaffold(
+          body: Center(
+            child: Text('Erro: $err'),
+          ),
+        ),
+      ),
     );
   }
 }

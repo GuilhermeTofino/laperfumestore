@@ -11,6 +11,16 @@ class LoginPage extends ConsumerStatefulWidget {
 
 class _LoginPageState extends ConsumerState<LoginPage> {
   bool _isLoading = false;
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   Future<void> _signInWithGoogle() async {
     setState(() => _isLoading = true);
@@ -28,7 +38,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
+  Future<void> _signInWithEmail() async {
+    if (!_formKey.currentState!.validate()) return;
 
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(authRepositoryProvider).signInWithEmail(
+        _emailController.text.trim(),
+        _passwordController.text.trim(),
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceAll('Exception: ', ''))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,15 +80,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
           
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(32.0),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 60),
+                  const SizedBox(height: 40),
                   // Logo / Branding
                   const Text(
-                    'L P S',
+                    'LPStore',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 42,
@@ -78,20 +107,77 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       color: Colors.black38,
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(height: 60),
+
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        TextFormField(
+                          controller: _emailController,
+                          decoration: _inputDecoration('E-MAIL'),
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (v) => v?.isEmpty ?? true ? 'Campo obrigatório' : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _passwordController,
+                          decoration: _inputDecoration('SENHA'),
+                          obscureText: true,
+                          validator: (v) => v?.isEmpty ?? true ? 'Campo obrigatório' : null,
+                        ),
+                        const SizedBox(height: 32),
+                        if (_isLoading)
+                          const CircularProgressIndicator(color: Color(0xFFD4AF37))
+                        else
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: _signInWithEmail,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.black,
+                                padding: const EdgeInsets.symmetric(vertical: 20),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                              ),
+                              child: const Text(
+                                'ENTRAR',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  letterSpacing: 2.0,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 32),
+                  const Row(
+                    children: [
+                      Expanded(child: Divider()),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'OU CONTINUAR COM',
+                          style: TextStyle(fontSize: 10, color: Colors.black26, letterSpacing: 1.5),
+                        ),
+                      ),
+                      Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
                   
                   // Botões de Social Login
-                  if (_isLoading)
-                    const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)))
-                  else ...[
-                    _SocialLoginButton(
-                      label: 'CONTINUAR COM GOOGLE',
-                      icon: Icons.g_mobiledata,
-                      onPressed: _signInWithGoogle,
-                    ),
-                  ],
+                  _SocialLoginButton(
+                    label: 'GOOGLE',
+                    icon: Icons.g_mobiledata,
+                    onPressed: _signInWithGoogle,
+                  ),
                   
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 48),
                   Text(
                     'Ao continuar, você concorda com nossos termos de privacidade e serviço.',
                     textAlign: TextAlign.center,
@@ -109,7 +195,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           
           // Back Button (Minimalista)
           Positioned(
-            top: 20,
+            top: kToolbarHeight / 2,
             left: 20,
             child: IconButton(
               icon: const Icon(Icons.close, color: Colors.black26),
@@ -118,6 +204,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
         ],
       ),
+    );
+  }
+
+  InputDecoration _inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.black38, fontSize: 10, letterSpacing: 2.0),
+      enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black12)),
+      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFD4AF37))),
+      contentPadding: const EdgeInsets.symmetric(vertical: 8),
     );
   }
 }
